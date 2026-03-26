@@ -1,0 +1,56 @@
+name = "echo-engine-tester"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# === D1 Database — test results, regression tracking ===
+[[d1_databases]]
+binding = "DB"
+database_name = "echo-engine-tester"
+database_id = "3fb811fa-f317-4b5d-a9a5-ab4918a8630c"
+
+# === KV Namespace — test status cache, domain test queries ===
+[[kv_namespaces]]
+binding = "CACHE"
+id = "7141e06e1e194fb099e48fec2cf5fbc6"
+
+# === Service Bindings ===
+[[services]]
+binding = "ENGINE_RUNTIME"
+service = "echo-engine-runtime"
+
+[[services]]
+binding = "SHARED_BRAIN"
+service = "echo-shared-brain"
+
+[[services]]
+binding = "SWARM_BRAIN"
+service = "echo-swarm-brain"
+
+[[services]]
+binding = "ALERT_ROUTER"
+service = "echo-alert-router"
+
+[[services]]
+binding = "CONFIG_MANAGER"
+service = "echo-config-manager"
+
+# === Cron Triggers ===
+[triggers]
+crons = [
+  "*/10 * * * *",  # Batch test cycle every 10 minutes (covers all engines in ~24h)
+  "0 */4 * * *",   # Full domain coverage report every 4 hours
+  "0 1 * * *",     # Nightly regression analysis
+  "0 6 * * 1",     # Weekly comprehensive report (Monday 6am UTC)
+]
+
+[[services]]
+binding = "DOCTRINE_FORGE"
+service = "echo-doctrine-forge"
+
+[[services]]
+binding = "AI_ORCHESTRATOR"
+service = "echo-ai-orchestrator"
+
+[vars]
+WORKER_VERSION = "2.0.0"
