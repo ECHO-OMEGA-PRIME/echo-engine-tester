@@ -28,6 +28,7 @@ export interface Env {
   DOCTRINE_FORGE: Fetcher;
   AI_ORCHESTRATOR: Fetcher;
   WORKER_VERSION: string;
+  ECHO_API_KEY: string;
 }
 
 // ─── Structured Logging ──────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ function cors(): Response {
 
 function checkAuth(request: Request, env: Env): boolean {
   const key = request.headers.get('X-Echo-API-Key');
-  return key === 'echo-omega-prime-forge-x-2026';
+  return !!(env.ECHO_API_KEY && key === env.ECHO_API_KEY);
 }
 
 // ─── Test Query Bank ─────────────────────────────────────────────────────────
@@ -270,7 +271,7 @@ interface DomainQueryResult {
 
 async function fetchDomains(env: Env): Promise<DomainInfo[]> {
   const resp = await env.ENGINE_RUNTIME.fetch('https://engine/domains', {
-    headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+    headers: { 'X-Echo-API-Key': env.ECHO_API_KEY },
   });
   if (!resp.ok) throw new Error(`Failed to fetch domains: ${resp.status}`);
   const data: any = await resp.json();
@@ -282,7 +283,7 @@ async function queryDomain(env: Env, domain: string, query: string): Promise<Dom
   try {
     const resp = await env.ENGINE_RUNTIME.fetch(
       `https://engine/domain/${encodeURIComponent(domain)}/query?q=${encodeURIComponent(query)}`,
-      { headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' } }
+      { headers: { 'X-Echo-API-Key': env.ECHO_API_KEY } }
     );
     const elapsed = Date.now() - start;
     if (!resp.ok) {
@@ -883,7 +884,7 @@ async function sendAlert(env: Env, alertType: string, severity: string, data: Re
   try {
     await env.ALERT_ROUTER.fetch('https://alert/alert', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': env.ECHO_API_KEY },
       body: JSON.stringify({
         source: 'echo-engine-tester',
         type: alertType,
@@ -901,7 +902,7 @@ async function ingestToBrain(env: Env, content: string, importance: number): Pro
   try {
     await env.SHARED_BRAIN.fetch('https://brain/ingest', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': env.ECHO_API_KEY },
       body: JSON.stringify({
         instance_id: 'echo-engine-tester',
         role: 'assistant',
@@ -1000,7 +1001,7 @@ async function runInfraValidation(env: Env): Promise<InfraValidationResult> {
     (async () => {
       const start = Date.now();
       const resp = await env.ENGINE_RUNTIME.fetch('https://engine/health', {
-        headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+        headers: { 'X-Echo-API-Key': env.ECHO_API_KEY },
       });
       const ms = Date.now() - start;
       const data: any = resp.ok ? await resp.json().catch(() => ({})) : {};
@@ -1017,7 +1018,7 @@ async function runInfraValidation(env: Env): Promise<InfraValidationResult> {
     (async () => {
       const start = Date.now();
       const resp = await env.SHARED_BRAIN.fetch('https://brain/health', {
-        headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+        headers: { 'X-Echo-API-Key': env.ECHO_API_KEY },
       });
       const ms = Date.now() - start;
       const data: any = resp.ok ? await resp.json().catch(() => ({})) : {};
@@ -1032,7 +1033,7 @@ async function runInfraValidation(env: Env): Promise<InfraValidationResult> {
     (async () => {
       const start = Date.now();
       const resp = await env.DOCTRINE_FORGE.fetch('https://forge/health', {
-        headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+        headers: { 'X-Echo-API-Key': env.ECHO_API_KEY },
       });
       const ms = Date.now() - start;
       results.doctrine_forge = { ok: resp.ok, status: resp.status, latency_ms: ms };
@@ -1041,7 +1042,7 @@ async function runInfraValidation(env: Env): Promise<InfraValidationResult> {
     (async () => {
       const start = Date.now();
       const resp = await env.ALERT_ROUTER.fetch('https://alert/health', {
-        headers: { 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+        headers: { 'X-Echo-API-Key': env.ECHO_API_KEY },
       });
       const ms = Date.now() - start;
       results.alert_router = { ok: resp.ok, status: resp.status, latency_ms: ms };
@@ -1198,7 +1199,7 @@ async function triggerDoctrineRegeneration(env: Env, domain: string, reason: str
   try {
     const resp = await env.DOCTRINE_FORGE.fetch('https://forge/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': env.ECHO_API_KEY },
       body: JSON.stringify({
         domain,
         reason: `Auto-heal: ${reason}`,
@@ -1370,7 +1371,7 @@ Keep response under 500 words. Be specific and actionable.`;
 
     const resp = await env.AI_ORCHESTRATOR.fetch('https://orchestrator/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': 'echo-omega-prime-forge-x-2026' },
+      headers: { 'Content-Type': 'application/json', 'X-Echo-API-Key': env.ECHO_API_KEY },
       body: JSON.stringify({
         prompt,
         max_tokens: 800,
