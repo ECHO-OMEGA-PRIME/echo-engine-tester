@@ -1669,7 +1669,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (request.method === 'OPTIONS') return cors();
 
   // Unauthenticated endpoints
-  if (path === '/health') return handleHealth(env);
+    if (path === '/') return json({ service: 'echo-engine-tester', status: 'operational' });
+if (path === '/health') return handleHealth(env);
 
   // All other endpoints require auth
   if (!checkAuth(request, env)) {
